@@ -1,0 +1,96 @@
+--[[
+	WARNING: Heads up! This script has not been verified by ScriptBlox. Use at your own risk!
+]]
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local StarterGui = game:GetService("StarterGui")
+
+-- Başlangıç bildirimi
+StarterGui:SetCore("SendNotification", {
+    Title = "Made by Peace",
+    Text = "🐸 Killer esp",
+    Duration = 3
+})
+
+-- İzin verilen tool listesi
+local allowedTools = {
+    ["Shotgun"] = true,
+    ["UZI"] = true,
+    ["Pistol"] = true,
+    ["M4"] = true,
+    ["AK47"] = true
+}
+
+-- Highlight ekleme
+local function addHighlight(character)
+    if not character:FindFirstChild("Highlight") then
+        local highlight = Instance.new("Highlight")
+        highlight.Name = "Highlight"
+        highlight.Adornee = character
+        highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+        highlight.FillColor = Color3.fromRGB(255, 0, 0)
+        highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+        highlight.Parent = character
+    end
+end
+
+-- Highlight kaldırma
+local function removeHighlight(character)
+    local hl = character:FindFirstChild("Highlight")
+    if hl then
+        hl:Destroy()
+    end
+end
+
+-- Modelin oyuncuya ait karakter olup olmadığını kontrol et
+local function isPlayerCharacter(model)
+    return Players:GetPlayerFromCharacter(model) ~= nil
+end
+
+-- Karakterde izin verilen Tool var mı kontrol et
+local function hasAllowedTool(character)
+    local player = Players:GetPlayerFromCharacter(character)
+    if not player then return false end
+
+    -- Backpack kontrolü
+    for _, tool in pairs(player.Backpack:GetChildren()) do
+        if allowedTools[tool.Name] then
+            return true
+        end
+    end
+
+    -- Karakter üzerindeki Tool kontrolü
+    for _, tool in pairs(character:GetChildren()) do
+        if tool:IsA("Tool") and allowedTools[tool.Name] then
+            return true
+        end
+    end
+
+    return false
+end
+
+-- Workspace altındaki oyuncu karakterlerini kontrol et
+local function checkWorkspaceCharacters()
+    for _, model in pairs(workspace:GetChildren()) do
+        if isPlayerCharacter(model) then
+            local player = Players:GetPlayerFromCharacter(model)
+
+            -- Eğer model benim karakterimse ve tool varsa, highlight uygulama
+            if player == LocalPlayer and hasAllowedTool(model) then
+                removeHighlight(model)
+            else
+                if hasAllowedTool(model) then
+                    addHighlight(model)
+                else
+                    removeHighlight(model)
+                end
+            end
+        end
+    end
+end
+
+-- Heartbeat ile sürekli kontrol
+RunService.Heartbeat:Connect(function()
+    checkWorkspaceCharacters()
+end)
